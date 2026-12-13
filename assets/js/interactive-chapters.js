@@ -378,6 +378,16 @@
     draw();
   }
 
+  function renderChapterSeven(root) {
+    // 复用离线页中的测试图、逐图概率和计分规则。
+    var frame = document.createElement('iframe');
+    frame.title = '第 7 章峰形复核练习';
+    frame.loading = 'lazy';
+    frame.src = 'code/ch07_cnn3/lab.html?embedded=1';
+    frame.style.cssText = 'display:block;width:100%;height:clamp(440px,78vh,680px);border:0';
+    root.appendChild(frame);
+  }
+
   function mountLabs() {
     var labs = document.querySelectorAll('.interactive-lab[data-lab]');
     labs.forEach(function (root) {
@@ -385,6 +395,7 @@
       root.setAttribute('data-mounted', 'true');
       if (root.getAttribute('data-lab') === 'ch01-measurement-loop') renderChapterOne(root);
       if (root.getAttribute('data-lab') === 'ch02-data-clinic') renderChapterTwo(root);
+      if (root.getAttribute('data-lab') === 'ch07-peak-review') renderChapterSeven(root);
     });
   }
 

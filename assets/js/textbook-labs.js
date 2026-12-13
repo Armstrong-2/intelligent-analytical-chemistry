@@ -83,6 +83,81 @@
       controls: [ctl('shared', '共有的置位比特数', 0, 8, 1, 4), ctl('extra', '候选分子独有的比特数', 0, 8, 1, 2)],
       run: function (p) { var a = 8, b = p.shared + p.extra, union = a + b - p.shared; return { metrics: [['指纹A置位数', a], ['指纹B置位数', b], ['交集 / 并集', p.shared + ' / ' + union], ['Tanimoto相似度', p.shared / union]], table: [['表示统计', '数量'], ['仅A', 8 - p.shared], ['共有', p.shared], ['仅B', p.extra]], note: '这是比特集合示意，不对应某个真实分子或RDKit指纹计算。相似度不能保证立体化学、构象、pKa或生物活性一致，指纹碰撞也可能抬高相似度。' }; }
     },
+    ch07Descent: {
+      title: '学习率怎样改变每一步', x: '更新步数', y: '参数 w',
+      controls: [ctl('eta', '学习率 η', 0, 2.5, 0.1, 2), ctl('steps', '更新步数', 2, 20, 1, 8)],
+      run: function (p) {
+        var w = 0, path = [[0, w]], steps = Math.round(p.steps);
+        for (var i = 1; i <= steps; i++) {
+          w -= p.eta * (w - 3);
+          path.push([i, w]);
+        }
+        var trend;
+        if (p.eta === 0) trend = '学习率为 0，梯度再大也走不动。';
+        else if (p.eta === 1) trend = '第一步正好落在 3，之后梯度为 0。';
+        else if (p.eta === 2) trend = '每一步都从 3 的一边跳到另一边，损失一直是 4.5。';
+        else if (p.eta > 2) trend = '每走一步，离 3 的距离都会变成上一步的 ' + fmt(p.eta - 1) + ' 倍，损失越来越大。';
+        else trend = (p.eta < 1 ? '从左边逐渐靠近 3。' : '每步都跨过 3。') +
+          '每次更新后，离 3 的距离缩短到原来的 ' + fmt(100 * Math.abs(1 - p.eta)) + '%。';
+        return {
+          series: [line('从 0 开始更新', path), line('最低点对应的 w = 3', path.map(function (pt) { return [pt[0], 3]; }))],
+          metrics: [['第一步的 w', path[1][1]], ['第二步的 w', path[2][1]], ['最后一步的 w', w], ['最后的损失', (w - 3) ** 2 / 2]],
+          note: trend + '这里的损失是 (w − 3)² / 2。换一条损失曲线，能让训练稳定下来的学习率也会变。'
+        };
+      }
+    },
+    ch07Transfer: {
+      title: '换仪器后，调几个系数', x: '独立标准样品数 n', y: '期望平方误差',
+      controls: [ctl('samples', '独立标准样品数 n', 10, 100, 1, 16), ctl('shift', '偏移量 δ', 0, 1, 0.05, 0.5)],
+      run: function (p) {
+        var n = Math.round(p.samples), d = p.shift;
+        // 九个正交方向。未更新的系数保留偏差，每个更新的系数贡献 1/n 的方差。
+        var labels = ['冻结编码器', '部分微调', '全部微调'];
+        var counts = [1, 3, 9];
+        var small = 6 * (d / 3) ** 2;
+        var bias2 = [2 * d * d + small, small, 0];
+        function risk(j, size) { return bias2[j] + counts[j] / size; }
+        var errors = counts.map(function (_, j) { return risk(j, n); });
+        var least = Math.min.apply(null, errors);
+        var winners = labels.filter(function (_, j) { return Math.abs(errors[j] - least) < 1e-12; });
+        var curves = labels.map(function (label, j) {
+          return line(label, grid(91, 10, 100, function (size) { return risk(j, size); }));
+        });
+        var top = Math.max(risk(0, 10), risk(1, 10), risk(2, 10));
+        curves.push(line('当前 n = ' + n, [[n, 0], [n, top]]));
+        var table = [['方案', '更新系数', '偏差平方和', '方差和']];
+        labels.forEach(function (label, j) { table.push([label, counts[j], fmt(bias2[j]), fmt(counts[j] / n)]); });
+        return {
+          series: curves,
+          metrics: labels.map(function (label, j) { return [label + '的误差', errors[j]]; }),
+          table: table,
+          note: '用 ' + n + ' 份样品时，' + winners.join('和') + '的期望平方误差' + (winners.length > 1 ? '并列最低' : '最低') +
+            '，约为 ' + fmt(least) + '。把表中最后两列相加就能核对。这里假设九个方向相互正交，每多调一个系数，总方差就增加 1/n。只调输出头时，另八个系数中有两个偏移 δ，六个偏移 δ/3。部分微调再修正偏移 δ 的两个系数。'
+        };
+      }
+    },
+    ch07Coverage: {
+      title: '同样多的谱图，测了多少种化合物', x: '累计扫描次数', y: '已测化合物种数',
+      controls: [ctl('molecules', '重复方案的化合物种数', 1, 100, 1, 20), ctl('repeats', '每种连续扫描次数', 1, 10, 1, 5)],
+      run: function (p) {
+        var n = Math.round(p.molecules), k = Math.round(p.repeats), scans = n * k;
+        var total = 100, distinct = Math.min(scans, total);
+        var repeatFirst = [], newFirst = [];
+        for (var i = 0; i <= scans; i++) {
+          repeatFirst.push([i, Math.ceil(i / k)]);
+          newFirst.push([i, Math.min(i, total)]);
+        }
+        var comparison;
+        if (k === 1) comparison = '每种只扫一次，两条曲线重合。';
+        else if (n === total) comparison = '两种安排都测完了清单。先测不同的化合物只需 100 次扫描，连扫方案要到第 ' + (99 * k + 1) + ' 次才测到最后一种。';
+        else comparison = '把同一种化合物连扫 ' + k + ' 次，和先测不同的化合物相比，最终少测了 ' + (distinct - n) + ' 种。';
+        return {
+          series: [line('每种连扫 ' + k + ' 次', repeatFirst), line('先测不同的化合物', newFirst)],
+          metrics: [['各方案的谱图数', scans], ['重复方案的种数', n], ['重复方案覆盖率 / %', 100 * n / total], ['先测不同物质覆盖率 / %', 100 * distinct / total]],
+          note: comparison + '每扫描一次得到一张谱。覆盖率只按这份清单上的 100 种化合物计算。即使全部测过，也不能推断模型在其他分子骨架或新基质上的表现。'
+        };
+      }
+    },
     neural: {
       title: '非线性激活改变可表示的关系', x: '输入 x', y: '网络输出',
       controls: [ctl('bias', 'ReLU转折位置', -2, 2, 0.1, 0), ctl('weight', '组合权重', -2, 2, 0.1, 1)],
