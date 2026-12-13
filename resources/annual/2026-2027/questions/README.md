@@ -60,7 +60,7 @@
 
 <a href="code/ch07_cnn3/lab.html#test" target="_blank" rel="noopener" data-no-router>调整阈值</a>　·　<a href="code/ch07_cnn3/test_predictions.csv" download data-no-router>逐图预测</a>　·　<a href="code/ch07_cnn3/roi_2770.zip" download data-no-router>图包与清单</a>　·　<a href="#/code/ch07_cnn3/README">代码和复核方法</a>
 
-仪器分析3 · 第 7 章 CNN3 小组　[任务 #36](https://github.com/Oaham725/intelligent-analytical-chemistry/issues/36)
+仪器分析3 · 第 7 章 CNN3 小组　[任务 #36](https://github.com/Oaham725/intelligent-analytical-chemistry/issues/36)　[贡献 PR #37](https://github.com/Oaham725/intelligent-analytical-chemistry/pull/37)
 
 ### ch08
 
