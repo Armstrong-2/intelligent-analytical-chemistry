@@ -27,7 +27,9 @@ python code/ch07_cnn3/run.py
 python -m unittest discover -s tests -p test_ch07_cnn3.py -v
 ```
 
-`roi_2770.zip` 中的图像由程序模拟，尺寸为 224 × 224，颜色通道按 RGB 排列。每个样本的生成参数见压缩包内的 `metadata/sample_parameters.jsonl`。案例从已经裁好的 ROI 开始，结论仅适用于这批模拟图。判断模型在真实仪器上的表现还需另外采集、标注和验证。
+本实验参照文献中全二维气相色谱（GC×GC）的典型峰形特征，采用数值模拟方法构建 ROI 图像数据集，共包含 2,770 张图像，其中单峰轮廓 1,800 张、重叠峰轮廓 970 张，图像尺寸统一为 224 × 224 像素。
+
+`roi_2770.zip` 中的图像使用 RGB 三个通道。筛选条件见 `metadata/generation_config.json`，每张图的模拟参数见 `metadata/sample_parameters.jsonl`。本实验从 ROI 分类开始。模型在实际仪器上的表现还需要用独立采集、标注的样本验证。
 
 | 划分 | 单峰 0 | 重叠峰 1 | 合计 | 用途 |
 | --- | ---: | ---: | ---: | --- |

@@ -27,7 +27,7 @@ class TestCNN3(unittest.TestCase):
 
     def test_artifact_integrity(self):
         expected = {
-            "roi_2770.zip": "01dc2e34f7d3ff940c8ae1186844e5bb21a49dc3319d84f0822aef2dc4b857f1",
+            "roi_2770.zip": "dab47bfbc788ba57554a71f01cafbf42eaadfe4b2e04b4229b00a60ec1887fa2",
             "cnn3_epoch33.npz": "a607bf5c44b4e75c6cadfb3b3e12f71f5925008561798a73c555a2398abd8796",
         }
         for name, digest in expected.items():
