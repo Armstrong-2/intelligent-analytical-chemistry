@@ -3,12 +3,14 @@ import csv
 import hashlib
 import io
 import json
+import math
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "roi_2770.zip"
 NAMES = ("single", "overlap")
+OVERLAP_THRESHOLD = 0.50
 COUNTS = {"train": (1260, 679), "val": (360, 194), "test": (180, 97)}
 
 
@@ -48,9 +50,13 @@ def channel_stats(archive):
 
 def update_selection(best, current, stale):
     """准确率相同时，损失更低的权重入选。仅准确率提高才重置早停计数。"""
-    if best is None or current["val_accuracy"] > best["val_accuracy"]:
+    accuracy, loss = current["val_accuracy"], current["val_loss"]
+    if not math.isfinite(accuracy) or not 0 <= accuracy <= 1:
+        raise ValueError(f"第 {current['epoch']} 轮 val_accuracy 应在 [0, 1] 内，读到 {accuracy}")
+    if not math.isfinite(loss) or loss < 0:
+        raise ValueError(f"第 {current['epoch']} 轮 val_loss 应为非负有限数，读到 {loss}")
+    if best is None or accuracy > best["val_accuracy"]:
         return current, 0
-    if (current["val_accuracy"] == best["val_accuracy"]
-            and current["val_loss"] < best["val_loss"]):
+    if accuracy == best["val_accuracy"] and loss < best["val_loss"]:
         best = current
     return best, stale + 1

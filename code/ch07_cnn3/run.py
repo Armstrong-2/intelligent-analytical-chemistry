@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile
 
-from roi import DATA, HERE, NAMES, read_splits, update_selection
+from roi import DATA, HERE, NAMES, OVERLAP_THRESHOLD, read_splits, update_selection
 
 
 def read_csv(name):
@@ -18,8 +18,11 @@ def read_csv(name):
 def audit_history(rows):
     best, stale = None, 0
     for epoch, row in enumerate(rows, 1):
-        current = dict(epoch=epoch, val_accuracy=float(row["val_accuracy"]),
-                       val_loss=float(row["val_loss"]))
+        try:
+            current = dict(epoch=epoch, val_accuracy=float(row["val_accuracy"]),
+                           val_loss=float(row["val_loss"]))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"第 {epoch} 轮验证准确率或损失缺失或无法读取") from exc
         best, stale = update_selection(best, current, stale)
         if (int(row["epoch"]) != epoch or int(row["best_epoch"]) != best["epoch"]
                 or int(row["epochs_without_accuracy_improvement"]) != stale):
@@ -27,8 +30,12 @@ def audit_history(rows):
     return best
 
 
-def classify(pair):
-    return int(pair[1] >= 0.5)
+def classify(pair, sample_id=""):
+    """先核对两类概率，再按与训练、验证相同的阈值判定。"""
+    if (len(pair) != 2 or not all(math.isfinite(p) and 0 <= p <= 1 for p in pair)
+            or not math.isclose(sum(pair), 1, abs_tol=1e-6)):
+        raise ValueError(f"类别概率异常 {sample_id} {pair}")
+    return int(pair[1] >= OVERLAP_THRESHOLD)
 
 
 def check_predictions(rows, truth):
@@ -39,10 +46,8 @@ def check_predictions(rows, truth):
         if key in probs or key not in truth or int(row["true_label"]) != truth[key]:
             raise ValueError(f"编号或标签错误 {key}")
         pair = tuple(float(row[f"probability_{name}"]) for name in NAMES)
-        predicted = classify(pair)
-        if (not all(0 <= p <= 1 for p in pair)
-                or not math.isclose(sum(pair), 1, abs_tol=1e-6)
-                or predicted != int(row["predicted_label"])
+        predicted = classify(pair, key)
+        if (predicted != int(row["predicted_label"])
                 or int(row["correct"]) != int(predicted == truth[key])):
             raise ValueError(f"概率、预测或对错标记不一致 {key}")
         probs[key] = pair
@@ -52,10 +57,12 @@ def check_predictions(rows, truth):
 
 
 def confusion(truth, probs):
+    if probs.keys() != truth.keys():
+        raise ValueError("模型输出与测试集的编号不匹配")
     matrix = [[0, 0], [0, 0]]
     errors = []
     for key, actual in truth.items():
-        predicted = classify(probs[key])
+        predicted = classify(probs[key], key)
         matrix[actual][predicted] += 1
         if predicted != actual:
             errors.append(key)
@@ -84,7 +91,7 @@ def overlap_misses(truth, probs):
                 remaining.remove(key)
                 family = row["family_description_zh"]
                 totals[family] += 1
-                if classify(probs[key]) == 0:
+                if classify(probs[key], key) == 0:
                     misses[family] += 1
     if remaining:
         raise ValueError("部分重叠峰测试图缺少生成记录")
@@ -117,10 +124,9 @@ def verify(reference, actual):
         raise ValueError("模型输出与参考预测的编号不匹配")
     largest = 0.0
     for key, (p0, p1) in reference.items():
-        q0, q1 = actual[key]
-        if (not all(math.isfinite(p) for p in (q0, q1))
-                or classify(reference[key]) != classify(actual[key])):
+        if classify(reference[key], key) != classify(actual[key], key):
             raise ValueError(f"模型预测异常或分类不一致 {key}")
+        q0, q1 = actual[key]
         largest = max(largest, abs(p0 - q0), abs(p1 - q1))
     if largest > 1e-5:
         raise ValueError(f"最大概率绝对差 {largest:.8g} 超过 1e-5")

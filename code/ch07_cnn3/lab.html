@@ -127,6 +127,15 @@ th:first-child{text-align:left}
 .matrix button:hover{background:#e1ebfe}
 .matrix .mistake:hover{background:#ffe9dd}
 #test .sectionNote{font-size:14px;line-height:1.65;margin-top:14px}
+.workload{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.workload h3{font-size:16px}
+.workload dl{margin:9px 0;font-size:15px}
+.workload dl>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 10px}
+.workload dt{color:var(--body)}
+.workload dd{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+.workload b{font-size:18px}
+#capacity{color:var(--accent);font-size:14px;font-weight:600}
+#capacity.over{color:var(--warn)}
 .review{min-width:0}
 .review>div+div{margin-top:14px}
 #entry{display:grid;grid-template-columns:.9fr 1.2fr;gap:20px;align-items:center}
@@ -256,7 +265,15 @@ section{padding-top:25px}.title{margin-bottom:12px}h2{font-size:21px;gap:9px}h2 
 <div class="metrics" id="metrics" aria-live="polite"></div>
 <div class="grid matrixPair"><div><h3>混淆矩阵</h3><p class="hint">行是真实类别，列是预测类别。点数字看对应图片。</p>
 <div class="matrix" id="matrix" role="group" aria-label="按真实类别和预测类别筛选"><span></span><strong>预测单峰</strong><strong>预测重叠峰</strong><strong>实际单峰</strong><button data-cat="0"></button><button class="mistake" data-cat="1"></button><strong>实际重叠峰</strong><button class="mistake" data-cat="2"></button><button data-cat="3"></button></div>
-<p class="sectionNote" id="delta" aria-live="polite"></p></div>
+<p class="sectionNote" id="delta" aria-live="polite"></p>
+<div class="workload">
+<h3>传承题 · 每天最多复核 <span id="dailyLimit">92</span> 张</h3>
+<dl aria-live="polite" aria-atomic="true">
+<div><dt>送审量</dt><dd><b id="reviewCount"></b><span id="capacity"></span></dd></div>
+<div><dt>额外成本</dt><dd><span id="costTerms"></span><b id="extraCost"></b></dd></div>
+</dl>
+<p class="hint">假设当天收到这 277 张图，判为重叠峰的都送去复核。每误报一张，复核成本记 1。每漏判一张，返工成本记 5。判对不计额外成本。</p>
+</div></div>
 <div class="review"><div class="inline"><div class="seg"><button id="errors">只看错分</button><button id="all">全部 277 张</button></div><span id="reviewStatus" aria-live="polite"></span></div>
 <div class="pager" id="pager"><button id="prev">上一张</button><select aria-label="按样本编号选图" id="selectSample"></select><button id="next">下一张</button></div>
 <div id="entry"><div class="tile"><img id="roi" alt="当前样本的峰形图"></div><div><h3 id="identifier"></h3><p id="truth"></p><div class="inline"><small>重叠峰概率</small><b id="posterior"></b></div><div class="bar"><i id="gauge"></i></div><small id="single"></small><p id="decision"></p></div></div>
@@ -442,6 +459,16 @@ function review(mode,id){
   $('selectSample').replaceChildren(...subset.map(r=>new Option(r.id,r.id)));
   entry(subset.findIndex(r=>r.id===id));
 }
+const dailyLimit=Number($('dailyLimit').textContent);
+function showWorkload(fp,fn,tp){
+  const count=tp+fp;
+  const remaining=dailyLimit-count;
+  set('reviewCount',count+' 张');
+  $('capacity').classList.toggle('over',remaining<0);
+  set('capacity',remaining<0?'超出 '+(-remaining)+' 张':remaining===0?'刚好达到上限':'还可复核 '+remaining+' 张');
+  set('costTerms',fp+' + '+fn+' × 5 =');
+  set('extraCost',fp+5*fn);
+}
 function evaluate(value,reset=false){
   const current=reset?features.chosen[2]:subset[at]?.id;
   $('threshold').value=value;
@@ -452,6 +479,7 @@ function evaluate(value,reset=false){
   const counts=[0,0,0,0];
   for(const r of records)counts[cell(r)]++;
   const [tn,fp,fn,tp]=counts;
+  showWorkload(fp,fn,tp);
   const metrics=[['准确率',tn+tp,records.length],['精确率',tp,tp+fp],['召回率',tp,tp+fn],['F1',2*tp,2*tp+fn+fp]];
   $('metrics').innerHTML=metrics.map(([name,a,b])=>'<div><span>'+name+'</span><b>'+(b?percent(a/b):'未定义')+'</b><small>'+a+' / '+b+'</small></div>').join('');
   buttons('matrix').forEach((el,i)=>{

@@ -1,6 +1,8 @@
-"""第 7 章案例的离线检查，不依赖 PyTorch。"""
+"""第 7 章案例的离线检查。仅训练与验证的对照测试需要模型依赖。"""
+from contextlib import redirect_stdout
 import csv
 import hashlib
+from importlib.util import find_spec
 import io
 from pathlib import Path
 import sys
@@ -11,7 +13,7 @@ EXERCISE = Path(__file__).resolve().parents[1] / "code" / "ch07_cnn3"
 sys.path.insert(0, str(EXERCISE))
 from roi import DATA, channel_stats, read_splits
 from run import (audit_history, check_predictions, classify, confusion,
-                 overlap_misses, read_csv, scores, verify)
+                 overlap_misses, read_csv, report, scores, verify)
 sys.path.pop(0)
 
 
@@ -73,6 +75,46 @@ class TestCNN3(unittest.TestCase):
         self.assertEqual(int(rows[-1]["epochs_without_accuracy_improvement"]), 10)
         with self.assertRaises(ValueError):
             audit_history(rows[:-1] + [dict(rows[-1], best_epoch="24")])
+
+    def test_invalid_validation_metrics_rejected_before_selection(self):
+        rows = read_csv("history.csv")
+        for field, invalid in (("val_accuracy", ("nan", "inf", "-inf", "-0.01", "1.01")),
+                               ("val_loss", ("nan", "inf", "-inf", "-0.01"))):
+            for value in invalid:
+                with self.subTest(field=field, value=value):
+                    changed = rows[:-1] + [dict(rows[-1], **{field: value})]
+                    with self.assertRaisesRegex(ValueError, f"第 34 轮 {field}"):
+                        audit_history(changed)
+
+    @unittest.skipUnless(all(find_spec(pkg) for pkg in ("numpy", "PIL", "torch")),
+                         "训练与验证对照需要 NumPy、Pillow 和 PyTorch")
+    def test_train_validation_and_test_agree_on_ties(self):
+        import torch
+        from torch.utils.data import DataLoader, TensorDataset
+        sys.path.insert(0, str(EXERCISE))
+        try:
+            from model import run_epoch
+        finally:
+            sys.path.pop(0)
+
+        logits = torch.tensor([[0., 0.], [1., 0.], [0., 1.]])
+        labels = [classify(pair) for pair in logits.softmax(1).tolist()]
+        self.assertEqual(labels, [1, 0, 1])
+        loader = DataLoader(TensorDataset(logits, torch.tensor(labels)), batch_size=3)
+        # 单位矩阵保持输入分数不变，同一批样本分别经过验证和训练分支。
+        model = torch.nn.Linear(2, 2, bias=False)
+        torch.nn.init.eye_(model.weight)
+        self.assertEqual(run_epoch(model, loader)[1], 1.0)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.001)
+        self.assertEqual(run_epoch(model, loader, optimizer)[1], 1.0)
+
+    def test_report_rejects_invalid_model_outputs_before_printing(self):
+        for pair in ((float("nan"), float("nan")), (0.0, float("inf")),
+                     (-0.1, 1.1), (0.3, 0.6), (1.0,)):
+            with self.subTest(pair=pair), redirect_stdout(io.StringIO()) as output:
+                with self.assertRaisesRegex(ValueError, "sample"):
+                    report({"sample": 0}, {"sample": pair})
+                self.assertEqual(output.getvalue(), "")
 
     def test_test_set_metrics(self):
         probs = check_predictions(reversed(self.rows), self.truth)

@@ -9,7 +9,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from roi import DATA, channel_stats, read_splits, update_selection
+from roi import DATA, OVERLAP_THRESHOLD, channel_stats, read_splits, update_selection
 
 SEED = 20261103
 BATCH_SIZE = 16
@@ -96,7 +96,9 @@ def run_epoch(model, loader, optimizer=None):
                 loss.backward()
                 optimizer.step()
             loss_sum += loss.item() * len(y)
-            correct += (logits.argmax(1) == y).sum().item()
+            # 与测试判定一致，两类等概率时计为重叠峰。
+            overlap = logits.detach().softmax(dim=1)[:, 1] >= OVERLAP_THRESHOLD
+            correct += (overlap == y).sum().item()
     n = len(loader.dataset)
     return loss_sum / n, correct / n
 
