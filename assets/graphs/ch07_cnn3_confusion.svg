@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="949" viewBox="0 0 1440 949" role="img" aria-labelledby="title desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="title">277 张测试图中的 5 次错分</title>
+<desc id="desc">真实类别按行，预测类别按列。单峰 180 张，179 张判对，1 张误报。重叠峰 97 张，93 张判对，4 张漏检。下方列出 5 张错分图和各自的重叠峰概率。</desc>
+<rect x="0" y="0" width="1440" height="949" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.8"/>
+<text x="44" y="65" font-size="41" fill="#122F53" font-weight="700" text-anchor="start">277 张测试图中的 5 次错分</text>
+<text x="1396" y="61" font-size="23" fill="#486381" font-weight="400" text-anchor="end">模拟 ROI  ·  重叠峰为正类  ·  判定阈值 0.50</text>
+<path d="M44 92L1396 92" fill="none" stroke="#122F53" stroke-width="2.8"/>
+<g id="matrix"><title>混淆矩阵。行表示真实类别，列表示预测类别。</title>
+<text x="48" y="149" font-size="24" fill="#486381" font-weight="700" text-anchor="start">真实类别 ↓</text>
+<text x="469" y="149" font-size="25" fill="#122F53" font-weight="700" text-anchor="middle">预测类别</text>
+<path d="M251 169L685 169" fill="none" stroke="#C9DAED" stroke-width="1.9"/>
+<text x="357" y="207" font-size="25" fill="#122F53" font-weight="400" text-anchor="middle">单峰</text>
+<text x="53" y="294" font-size="28" fill="#122F53" font-weight="700" text-anchor="start">单峰</text>
+<text x="53" y="331" font-size="23" fill="#486381" font-weight="400" text-anchor="start">共 180 张</text>
+<text x="581" y="207" font-size="25" fill="#122F53" font-weight="400" text-anchor="middle">重叠峰</text>
+<text x="53" y="434" font-size="28" fill="#122F53" font-weight="700" text-anchor="start">重叠峰</text>
+<text x="53" y="471" font-size="23" fill="#486381" font-weight="400" text-anchor="start">共 97 张</text>
+<rect x="251" y="231" width="210" height="129" rx="7" fill="#164A99" stroke="none" stroke-width="1.8"/>
+<text x="356" y="297" font-size="53" fill="#FFFFFF" font-weight="700" text-anchor="middle">179</text>
+<text x="356" y="336" font-size="23" fill="#FFFFFF" font-weight="400" text-anchor="middle">判对单峰</text>
+<rect x="475" y="231" width="210" height="129" rx="7" fill="#FCEFEB" stroke="none" stroke-width="1.8"/>
+<text x="580" y="297" font-size="53" fill="#A33C27" font-weight="700" text-anchor="middle">1</text>
+<text x="580" y="336" font-size="23" fill="#A33C27" font-weight="400" text-anchor="middle">误报</text>
+<rect x="251" y="371" width="210" height="129" rx="7" fill="#FCEFEB" stroke="none" stroke-width="1.8"/>
+<text x="356" y="437" font-size="53" fill="#A33C27" font-weight="700" text-anchor="middle">4</text>
+<text x="356" y="476" font-size="23" fill="#A33C27" font-weight="400" text-anchor="middle">漏检</text>
+<rect x="475" y="371" width="210" height="129" rx="7" fill="#164A99" stroke="none" stroke-width="1.8"/>
+<text x="580" y="437" font-size="53" fill="#FFFFFF" font-weight="700" text-anchor="middle">93</text>
+<text x="580" y="476" font-size="23" fill="#FFFFFF" font-weight="400" text-anchor="middle">判对重叠峰</text>
+<text x="356" y="542" font-size="22" fill="#486381" font-weight="400" text-anchor="middle">预测 183 张</text>
+<text x="580" y="542" font-size="22" fill="#486381" font-weight="400" text-anchor="middle">预测 94 张</text>
+</g>
+<g id="metrics"><title>按测试图计算的四个指标</title>
+<path d="M732 127L732 535" fill="none" stroke="#C9DAED" stroke-width="2"/>
+<text x="776" y="151" font-size="28" fill="#122F53" font-weight="700" text-anchor="start">同一张表，分母各不相同</text>
+<path d="M777 179L1396 179" fill="none" stroke="#C9DAED" stroke-width="1.8"/>
+<text x="778" y="221" font-size="25" fill="#122F53" font-weight="700" text-anchor="start">准确率</text>
+<text x="1075" y="221" font-size="25" fill="#28466A" font-weight="400" text-anchor="middle">(179 + 93) / 277</text>
+<text x="1393" y="221" font-size="31" fill="#164A99" font-weight="700" text-anchor="end">98.19%</text>
+<path d="M777 241L1396 241" fill="none" stroke="#C9DAED" stroke-width="1.8"/>
+<text x="778" y="283" font-size="25" fill="#122F53" font-weight="700" text-anchor="start">精确率</text>
+<text x="1075" y="283" font-size="25" fill="#28466A" font-weight="400" text-anchor="middle">93 / 94</text>
+<text x="1393" y="283" font-size="31" fill="#164A99" font-weight="700" text-anchor="end">98.94%</text>
+<path d="M777 303L1396 303" fill="none" stroke="#C9DAED" stroke-width="1.8"/>
+<text x="778" y="345" font-size="25" fill="#122F53" font-weight="700" text-anchor="start">召回率</text>
+<text x="1075" y="345" font-size="25" fill="#28466A" font-weight="400" text-anchor="middle">93 / 97</text>
+<text x="1393" y="345" font-size="31" fill="#164A99" font-weight="700" text-anchor="end">95.88%</text>
+<path d="M777 365L1396 365" fill="none" stroke="#C9DAED" stroke-width="1.8"/>
+<text x="778" y="407" font-size="25" fill="#122F53" font-weight="700" text-anchor="start">F1</text>
+<text x="1075" y="407" font-size="25" fill="#28466A" font-weight="400" text-anchor="middle">2 × 93 / (94 + 97)</text>
+<text x="1393" y="407" font-size="31" fill="#164A99" font-weight="700" text-anchor="end">97.38%</text>
+<path d="M777 428L1396 428" fill="none" stroke="#C9DAED" stroke-width="1.8"/>
+<text x="778" y="476" font-size="24" fill="#28466A" font-weight="400" text-anchor="start">模型判作重叠峰的 94 张里，93 张判对，1 张误报。</text>
+<text x="778" y="518" font-size="24" fill="#28466A" font-weight="400" text-anchor="start">实际的 97 张重叠峰里，93 张检出，4 张漏检。</text>
+</g>
+<path d="M44 574L1396 574" fill="none" stroke="#122F53" stroke-width="2.4"/>
+<g id="mistakes"><title>按预测为重叠峰的概率从高到低排列错分样本</title>
+<text x="46" y="624" font-size="25" fill="#A33C27" font-weight="700" text-anchor="start">误报的单峰</text>
+<text x="324" y="624" font-size="25" fill="#A33C27" font-weight="700" text-anchor="start">漏检的重叠峰</text>
+<text x="1394" y="624" font-size="22" fill="#486381" font-weight="400" text-anchor="end">图下显示样本编号和模型给出的重叠峰概率</text>
+<path d="M285 603L285 904" fill="none" stroke="#C9DAED" stroke-width="2"/>
+<g id="sample-single_0914"><title>single_0914</title>
+<image x="68" y="652" width="172" height="172" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAIAAACVT/22AAACk0lEQVR4nO3csWlQURiG4V8RtLNKF0ScQbAKWGYEiVvYuUE2cAFxDQstbOwtAoKV4AJ2sUwqGzn3vOrzLPDd4uXv7pkBAAAAAAAAAAAAAAAAAAAAAAAAgD91Z0Ler594vn5i5sERI/Pz8/qNp7Pb3d0fAL8jUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNJST99cL1+4nCOcH7LyYv3El/15uKCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZK2//GdG6fL32Z6ePV99cTMXNx/d8DKm9evlm9c7s/DBSVNoKQJlDSBkiZQ0gRKmkBJEyhpAiVNoKQJlDSBkiZQ0gRKmkBJEyhpAiVNoKQJlDSBkiZQ0gRKmkBJ2//j8y3L/4uft8sXZubk5bcDVn6cPVq+8XF/Hi4oaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlbf/bJrd8Wr5w79nyiZl5fMTIXH1dv/FkdnNBSRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQIlLfU20z/jwyErZ/MfcEFJEyhpAiVNoKQJlDSBkiZQ0gRKmkBJEyhpAiVNoKQJlDSBkiZQ0gRKmkBJEyhpAiVNoKQJlDSBkiZQ0gRKmkBJEygAAAAAAAAAAAAAAAAAAAAAAAAAAAAwf51fhO4WPVRIpP8AAAAASUVORK5CYII="><title>single_0914</title></image>
+<text x="154" y="861" font-size="23" fill="#122F53" font-weight="700" text-anchor="middle">single_0914</text>
+<text x="154" y="905" font-size="27" fill="#A33C27" font-weight="700" text-anchor="middle">64.46%</text>
+</g>
+<g id="sample-overlap_0491"><title>overlap_0491</title>
+<image x="351" y="652" width="172" height="172" xlink:href="data:image/png;base64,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"><title>overlap_0491</title></image>
+<text x="437" y="861" font-size="23" fill="#122F53" font-weight="700" text-anchor="middle">overlap_0491</text>
+<text x="437" y="905" font-size="27" fill="#A33C27" font-weight="700" text-anchor="middle">45.19%</text>
+</g>
+<g id="sample-overlap_0010"><title>overlap_0010</title>
+<image x="627" y="652" width="172" height="172" xlink:href="data:image/png;base64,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"><title>overlap_0010</title></image>
+<text x="713" y="861" font-size="23" fill="#122F53" font-weight="700" text-anchor="middle">overlap_0010</text>
+<text x="713" y="905" font-size="27" fill="#A33C27" font-weight="700" text-anchor="middle">42.97%</text>
+</g>
+<g id="sample-overlap_0123"><title>overlap_0123</title>
+<image x="903" y="652" width="172" height="172" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAIAAACVT/22AAAEbklEQVR4nO3dzYtWZRjH8UuzGHUKGQukd0oqjKjFLCIKCvwz+vNatHHXvlbhYhZFb1JhAxplDCa92ECTRn+AcV/0nPxxn89nfXl75vDllrnP43mqAAAAAAAAAABYjWO1LteGJ59a8jK+bs6/UGt1/H5fAPwbgRJNoEQTKNEESjSBEk2gRBMo0eY4qP9iePJCxp05aM5/NTz5Vs3FDko0gRJNoEQTKNEESjSBEu1EzeDZjQ/W/qcL3smts721D5+otbKDEk2gRBMo0QRKNIESTaBEEyjRBEo0gRJtiidJJ06NTr4+vOb+TvMiTjZmX2uufbn55GkidlCiCZRoAiWaQIkmUKIJlGgCJZpAiTbFQf2TtfmD+vc7B+//6Jylv9lc+/IjtVZ2UKIJlGgCJZpAiSZQogmUaFMcM50fnnxpfNGzS11DVV3srV3vDU/+WJOxgxJNoEQTKNEESjSBEk2gRBMo0QRKtCkO6sdf7H3+7lLfNNd4BFA7F79vrX3z3PArwB3Uw//JP/FEEyjRBEo0gRJNoEQTKNEESjSBEm2KJ0nbo4PHt28PTt7ZPt27hs5bvd954MPW2pcefbfWyg5KNIESTaBEEyjRBEo0gRLtxKp+iDuHD42OHtVyx0yv1GettS8Nn6PNxw5KNIESTaBEEyjRBEo0gRJNoEQTKNGmOKgfP1Q/eHCpa9j9c3z27fqot/iZWi07KNEESjSBEk2gRBMo0QRKNIESTaBEm+Kg/vrw5Ce10Cfqzz1zbXz4TP3cW32rVssOSjSBEk2gRBMo0QRKNIESTaBEEyjRBEq0KZ4kjX+D6t5Sl3ChvhwffvH3b3qrH9Vq2UGJJlCiCZRoAiWaQIk2xW/xnw9PHi71i/NfnTt54/RjvdVv1WrZQYkmUKIJlGgCJZpAiSZQogmUaAIlmkCJNsWTpFsLvFlkST/U470/cFCrZQclmkCJJlCiCZRoAiWaQIkmUKIJlGhTHNTXd6ODR6eG19xpXcGvtT0+/HG90Vq89mu17KBEEyjRBEo0gRJNoEQTKNHmOGb6aXjy5PDkw60ruFZPjw/v1e5SL0Cdjh2UaAIlmkCJJlCiCZRoAiWaQIkmUKIdu98XEKv5soRvG58ffe75xrd+VdXVYxdWu+PM9vMwGYESTaBEEyjRBEo0gRJNoEQTKNEESrQ5/svHEv7ojV9pPJO7uv9y82Ku11rZQYkmUKIJlGgCJZpAiSZQojlmupdfejfyg87wVm/tqhu1VnZQogmUaAIlmkCJJlCiCZRoAiWaQInmoH5DWp/Y/K27+m6tlR2UaAIlmkCJJlCiCZRoAiWaQIkmUKI5qL+Xm70bubfg68XXzA5KNIESTaBEEyjRBEo0gRLNN81tyt3O8O3m4qdrreygRBMo0QRKNIESTaBEEyjRBEo0gRJNoETzgeVNab2le72v9O6ygxJNoEQTKNEESjSBEk2gRBMo0QRKNAf1m9I6e391Y3/t7OygRBMo0QRKNIESTaBEEygAAAAA9d/9DTNzVFem658LAAAAAElFTkSuQmCC"><title>overlap_0123</title></image>
+<text x="989" y="861" font-size="23" fill="#122F53" font-weight="700" text-anchor="middle">overlap_0123</text>
+<text x="989" y="905" font-size="27" fill="#A33C27" font-weight="700" text-anchor="middle">20.92%</text>
+</g>
+<g id="sample-overlap_0236"><title>overlap_0236</title>
+<image x="1179" y="652" width="172" height="172" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAIAAACVT/22AAADT0lEQVR4nO3dIa+PUQDH8XNNU3gFBDYbmyLQVZsoCALJbBJVFY2m2AiybCbQ2G4QbJgXoEii6x2wPcd2v879fPpv53//97tzy7PnjgEAAAAAAAAAAAD8xc5Y397+fUX7ePQiDu33B4A/EShpAiVNoKQJlDSBkiZQ0gRKmkBJEyhpAiVNoKQJlDSBkiZQ0g6P5V2dm7+Y2F6fO/rpr02zpS6dpX4Y1iNQ0gRKmkBJEyhpAiVNoKQJlDSBkiZQ0gRKmkBJEyhpAiXtALzg7+PcOxDPzhw9dfK4tmm1u9Tv1A1KmkBJEyhpAiVNoKQJlDSBkiZQ0gRKmkBJEyhpAiVNoKQJlDSBkrb+6xcfnLk9M7936dHm7bUzT2aOfn7l5pbZ7liJG5Q0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaes/bnf3/eOZ+b072x+3OzG+zRw9Tk+t1+AGJU2gpAmUNIGSJlDSBEqaQEkTKGkCJU2gpAmUNIGSJlDSBEqaQElb/3nQ8XBqffzZp83bD+P81NlfptZrcIOSJlDSBEqaQEkTKGkCJU2gpAmUNIGSJlDSBEqaQEkTKGkH4Gmmj1Pry+Pl5u3jd3enzn47tV6DG5Q0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaQfgcbsbU+uj48f28f2po8ebufkS3KCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASRMoaes/D/r61sWZ+ddxcvv41c+Zo8c4MjdfgRuUNIGSJlDSBEqaQEkTKGkCJU2gpAmUNIGSJlDSBEqaQEnbGas7tbc7M/8xjm3eft85PnM0blDq/IknTaCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIESppASVv/9Yufb5+b2l/4Z5+EDdygpAmUNIGSJlDSBEqaQEkTKGkCJU2gpAmUNIGSJlDSBEra+k8zjedz8y//6nOwhRuUNIGSJlDSBEqaQEkTKGkCJU2gpAmUNIGSJlDSBEqaQEkTKGkCJU2gpK3//+Kn7U1sfb2z3KCkCZQ0gZImUNIESppASRMoaQIlTaCkCZQ0gZImUNIECgAAAAAAAIz/z29xiywverrwBQAAAABJRU5ErkJggg=="><title>overlap_0236</title></image>
+<text x="1265" y="861" font-size="23" fill="#122F53" font-weight="700" text-anchor="middle">overlap_0236</text>
+<text x="1265" y="905" font-size="27" fill="#A33C27" font-weight="700" text-anchor="middle">16.10%</text>
+</g>
+</g>
+</svg>

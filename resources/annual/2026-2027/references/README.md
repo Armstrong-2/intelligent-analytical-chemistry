@@ -48,6 +48,15 @@
 1. Vaswani, A. *et al.* [Attention Is All You Need](https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html). *Advances in Neural Information Processing Systems* **30** (2017).
    - 用途：自注意力与 Transformer 的原始论文；用于建立后续分子语言模型、谱图 Transformer 和多模态基础模型的共同技术语言。
 
+2. 斋藤康毅著，陆宇杰译．[深度学习入门：基于Python的理论与实现](https://www.ituring.com.cn/book/1921)．北京：人民邮电出版社，2018．ISBN 978-7-115-48558-8。
+   - 配合 7.2、7.3 节。可先读书中第 5 章的误差反向传播，再按第 7 章的卷积和池化计算方法，核对 CNN3 第一层的 448 个参数。
+
+3. Yang, X., Sima, Y., Luo, X. *et al.* [Analysis of GC × GC fingerprints from medicinal materials using a novel contour detection algorithm: A case of Curcuma wenyujin](https://doi.org/10.1016/j.jpha.2024.01.004). *Journal of Pharmaceutical Analysis* **14**(4), 100936 (2024). [全文](https://pmc.ncbi.nlm.nih.gov/articles/PMC11036100/)
+   - 配合本章综合案例。原文介绍 PeakCET 的轮廓追踪与聚类，可用来理解裁取区域之前的峰检测过程。
+
+4. Wang, C., Luo, S., Li, J. & He, M. [A reliable contour detection method for volatomics analysis with comprehensive two-dimensional gas chromatography leveraging image classification and instance segmentation](https://doi.org/10.1016/j.talanta.2026.129610). *Talanta* **305**, 129610 (2026).
+   - 2026 年前沿更新。作者在初始轮廓检测后用 ResNet18 识别多峰区域，再用 YOLO 11l 分割重叠峰。分类漏判会使部分区域错过分割。课堂 CNN3 仅演示分类，需另用带有边界标注的色谱数据评估分割质量。
+
 <a id="ch08"></a>
 ## 第8章 生成式模型与扩散模型：从信号恢复到化学反演
 
