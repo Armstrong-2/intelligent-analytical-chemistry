@@ -111,6 +111,9 @@ th:first-child{text-align:left}
 .rangeLine output{font-weight:700;color:var(--accent);white-space:nowrap}
 .large{font-size:24px}
 .testTop{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+#cuts button{min-height:44px;flex:1}
+#reviewRange button{font-size:14px;min-height:44px;overflow-wrap:anywhere}
+#reviewRange .seg{margin-top:10px}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f6f8fc;border:1px solid #e1e8f3;border-radius:9px;padding:18px 0}
 .metrics div{padding:0 22px}
 .metrics div+div{border-left:1px solid var(--line)}
@@ -284,7 +287,7 @@ html.embedded{--nav:0px}
 <details><summary>判断依据</summary>
 <p>颜色越暖，图上该处的信号越强。强峰边上如果还有一小块信号向外隆起，直接把整片面积算给一个组分，就可能高估它的含量。复核时还要对照原始色谱信号，确认峰的边界。</p>
 <p>第 7.3 节讲过，最大池化只保留小窗口里的最大响应。强弱两处响应落在同一个窗口里时，弱的那处就可能看不出来。可在<a href="#network">卷积特征</a>里换几个通道对照。单靠一张特征图还无法断定漏判的原因。</p>
-<p>这三张图选自正文图 7-B 统计的 277 张模拟 ROI。本章传承题里，实验室一天最多复核 92 张。打开<a href="#test">混淆矩阵</a>，把阈值从 0.50 调到 0.75，看看当天能否审完，再比较误报和漏判合计的额外成本。</p>
+<p>这三张图选自正文图 7-B 中的 277 张模拟 ROI。假设实验室一天最多复核 92 张，打开<a href="#test">混淆矩阵</a>，依次试试 0.50、0.65 和 0.75。记下每次要送审几张、漏掉几张重叠峰。</p>
 <p class="hint" id="blindStorage">练习进度只保存在本机浏览器中。点“重新判断”会清空本轮回答并打乱顺序。</p>
 </details>
 </div></section>
@@ -322,9 +325,9 @@ html.embedded{--nav:0px}
 </div></section>
 <section id="test"><div class="title"><h2><span>03</span>判定阈值与错分样本</h2><button class="plain" id="resetTest">恢复原始测试</button></div>
 <div class="panel">
-<p>把重叠峰作为正类。模型给出的重叠峰概率达到阈值时，就把图归为重叠峰。滑动阈值，观察漏判和误报各有多少张。</p>
+<p>重叠峰为正类。模型给出的重叠峰概率大于或等于阈值时，这张图就送去复核。先试 0.65，再试 0.75。哪一次准确率更高？哪一次能在当天审完？</p>
 <div class="testTop"><div class="rangeLine"><label for="threshold">判定阈值</label><input id="threshold" type="range" min="0" max="100" step="1" value="50"><output id="cut" class="large" for="threshold">0.50</output></div>
-<div class="seg" id="cuts" role="group" aria-label="常用判定阈值"><button>0.40</button><button>0.50</button><button>0.75</button></div></div>
+<div class="seg" id="cuts" role="group" aria-label="常用判定阈值"><button data-threshold="0.40">0.40</button><button data-threshold="0.50">0.50</button><button data-threshold="0.65">0.65</button><button data-threshold="0.75">0.75</button></div></div>
 <div class="metrics" id="metrics" aria-live="polite"></div>
 <div class="grid matrixPair"><div><h3>混淆矩阵</h3><p class="hint">行是真实类别，列是预测类别。点数字看对应图片。</p>
 <div class="matrix" id="matrix" role="group" aria-label="按真实类别和预测类别筛选"><span></span><strong>预测单峰</strong><strong>预测重叠峰</strong><strong>实际单峰</strong><button data-cat="0"></button><button class="mistake" data-cat="1"></button><strong>实际重叠峰</strong><button class="mistake" data-cat="2"></button><button data-cat="3"></button></div>
@@ -344,11 +347,17 @@ html.embedded{--nav:0px}
 <p id="monitor"></p><p id="empty" hidden>这个格子里没有样本。可换一格，或选择全部图片。</p>
 <a href="#blind" id="returnBlind" hidden>回到看图练习</a>
 </div></div>
-<div class="note">原始结果固定使用 0.50。切换阈值只重新计算这批图的分类。若要为新实验选阈值，应先在验证集上确定规则，再用未参与选择的数据评估。</div>
+<div class="note">正式测试的阈值固定为 0.50。这里调阈值只作课堂演示。换一批图，即使沿用同一阈值，送审量也可能超过 92 张。实际应用时，先在验证集上选定阈值，再用独立样本评估。</div>
+<details id="reviewRange"><summary>这批图恰好送审 92 张，阈值能取哪些值？</summary>
+<p>把 277 张图按重叠峰概率从高到低排列。要送审前 92 张，阈值就得高于第 93 位的概率，同时不能超过第 92 位的概率。点下面的编号可以查看这两张图。</p>
+<div class="seg"><button id="view92">第 92 位 · <span id="id92"></span></button><button id="view93">第 93 位 · <span id="id93"></span></button></div>
+<p>按记录中的完整概率计算，范围为 <strong><span id="rank93"></span> &lt; 阈值 ≤ <span id="rank92"></span></strong>。若阈值刚好等于第 93 位的概率，这张图也得送审。</p>
+<p>滑块每次调 0.01，从 <strong>0.69 至 0.77</strong> 都恰好送审 92 张。再试两边的 0.68 和 0.78，送审量分别变成 93 张和 91 张。</p></details>
 <details><summary>怎样读精确率、召回率和 F1</summary>
 <p>精确率看模型报出的重叠峰有多少是真的。召回率看所有实际重叠峰中找出了多少。以 0.50 为例，94 张报为重叠峰的图片中有 93 张判对，精确率为 93 / 94。97 张实际重叠峰中有 93 张被识别，召回率为 93 / 97。</p><p>TP 表示正确识别的重叠峰，FP 表示误报，FN 表示漏判，TN 表示正确识别的单峰。F1 = 2TP / (2TP + FP + FN)，准确率 = (TP + TN) / 277。阈值调到 1.00 后，这组记录中没有图被报为重叠峰，精确率分母为零，显示“未定义”。</p></details>
 </div></section>
 <section id="quiz"><div class="title"><h2><span>04</span>随堂练习</h2><div class="row"><small id="tally" aria-live="polite"></small><button id="restart" class="plain">重新作答</button></div></div>
+<p class="hint" id="quizStorage">答题进度只保存在本机浏览器中。点“重新作答”可以清空这五题的记录。</p>
 <div id="questions" class="panel"></div>
 </section>
 </main>
@@ -533,7 +542,19 @@ function review(mode,id){
   $('selectSample').replaceChildren(...subset.map(r=>new Option(r.id,r.id)));
   entry(subset.findIndex(r=>r.id===id));
 }
+function inspectSample(id){
+  review('all',id);
+  $('pager').scrollIntoView({block:'start'});
+  $('selectSample').focus({preventScroll:true});
+}
 const dailyLimit=Number($('dailyLimit').textContent);
+const ranked=[...records].sort((a,b)=>b.p-a.p);
+for(const rank of [dailyLimit,dailyLimit+1]){
+  const record=ranked[rank-1];
+  set('rank'+rank,record.p);
+  set('id'+rank,record.id);
+  $('view'+rank).onclick=()=>inspectSample(record.id);
+}
 function showWorkload(fp,fn,tp){
   const count=tp+fp;
   const remaining=dailyLimit-count;
@@ -549,7 +570,7 @@ function evaluate(value,reset=false){
   cut=+$('threshold').value/100;
   set('cut',cut.toFixed(2));
   $('threshold').setAttribute('aria-valuetext',cut.toFixed(2));
-  buttons('cuts').forEach(el=>pressed(el,+el.textContent===cut));
+  buttons('cuts').forEach(el=>pressed(el,Number(el.dataset.threshold)===cut));
   const counts=[0,0,0,0];
   for(const r of records)counts[cell(r)]++;
   const [tn,fp,fn,tp]=counts;
@@ -565,7 +586,7 @@ function evaluate(value,reset=false){
   review(reset?'errors':filter,current);
 }
 $('threshold').oninput=e=>evaluate(e.target.value);
-buttons('cuts').forEach(el=>el.onclick=()=>evaluate(Math.round(100*Number(el.textContent))));
+buttons('cuts').forEach(el=>el.onclick=()=>evaluate(Math.round(100*Number(el.dataset.threshold))));
 buttons('matrix').forEach(el=>el.onclick=()=>review(+el.dataset.cat));
 $('errors').onclick=()=>review('errors',features.chosen[2]);
 $('all').onclick=()=>review('all',subset[at]?.id);
@@ -662,14 +683,13 @@ $('blindReset').onclick=()=>{
 };
 $('blindTrace').onclick=()=>{
   if(round.answers.length<=round.index)return;
-  review('all',blindItem(round.index).record.id);
   $('returnBlind').hidden=false;
-  $('pager').scrollIntoView({block:'start'});
-  $('selectSample').focus({preventScroll:true});
+  inspectSample(blindItem(round.index).record.id);
 };
 $('returnBlind').onclick=()=>$('blindTrace').focus({preventScroll:true});
 showRound();
 
+const quizKey='ch07.cnn3.quiz.v1';
 const quiz=[
   ['第三次最大池化后，每个通道的图有多大？',['28 × 28','56 × 56'],0,
    '224 依次减半到 112、56 和 28。第三组共有 64 个这样的通道。',
@@ -680,39 +700,54 @@ const quiz=[
   ['阈值从 0.50 降到 0.40，重叠峰的召回率发生了什么变化？',['从 93 / 97 升到 95 / 97','从 93 / 94 变为 95 / 97'],0,
    '同一批实际重叠峰始终有 97 张。漏判从 4 张降到 2 张，误报则从 1 张增加到 2 张。',
    '93 / 94 是原来的精确率。算召回率要看实际的 97 张重叠峰里有多少张被识别。'],
+  ['今天最多能复核 92 张图，所有判为重叠峰的图都得当天审完。这批 277 张图用下面哪个阈值能做到？',['0.65','0.75'],1,
+   '0.75 时送审 92 张，漏判 5 张，额外成本为 25。和 0.65 相比，少送审的那张 overlap_0644 是重叠峰，漏掉它要多花 5。',
+   '0.65 时判对 273 张，漏判 4 张，额外成本只有 20，但有 93 张要复核，超出上限 1 张。把阈值调到 0.75，看看漏判数和送审量各变了多少。'],
   ['迁移题 · 换用另一台仪器后，每份样品重复扫描三次。怎样考察模型在新仪器和新样品上的表现？',['混合两台仪器的图，按图片随机切分','留出新仪器采集的独立样品，三次扫描一起测试'],1,
    '同一份样品的三次扫描应留在同一集合。先用开发数据定好模型和阈值，再用新仪器上的独立样品检查误报和漏判。',
    '随机分图可能把同一样品的重复扫描分到训练集和测试集。这样很难判断换仪器、换样品后的识别能力。']
 ];
-function restart(){
-  const answers=quiz.map(()=>-1);
+function restart(restore=false){
+  let answers=quiz.map(()=>-1);
+  const noStorage=()=>set('quizStorage','浏览器未能保存进度。本页仍可作答，刷新后需重做。');
+  try{
+    if(restore){
+      const saved=JSON.parse(localStorage.getItem(quizKey));
+      if(Array.isArray(saved)&&saved.length===quiz.length&&saved.every((n,i)=>
+        Number.isInteger(n)&&n>=-1&&n<quiz[i][1].length))answers=saved;
+    }else localStorage.removeItem(quizKey);
+  }catch{noStorage()}
   const tally=()=>set('tally','已答 '+answers.filter(i=>i!==-1).length+' / '+quiz.length+'　答对 '+answers.filter((i,k)=>quiz[k][2]===i).length+' 题');
   $('questions').replaceChildren();
   quiz.forEach(([q,opts,key,yes,no],i)=>{
     const card=document.createElement('article');
     card.className='quizItem';
-    card.innerHTML='<h3><span>0'+(i+1)+'</span>'+q+'</h3><div class="options"></div><p aria-live="polite"></p>';
+    card.innerHTML='<h3 id="question'+i+'"><span>0'+(i+1)+'</span>'+q+'</h3><div class="options" role="group" aria-labelledby="question'+i+'"></div><p aria-live="polite"></p>';
     const choices=card.querySelector('.options');
+    const showAnswer=j=>{
+      Array.from(choices.children).forEach((el,k)=>{
+        pressed(el,k===j);el.classList.toggle('bad',k===j&&j!==key);
+      });
+      if(j!==-1)card.querySelector('p').textContent=(j===key?'答对了。'+yes:'再想想。'+no);
+    };
     opts.forEach((option,j)=>{
       const btn=document.createElement('button');
       btn.innerHTML='<b>'+(j?'B':'A')+'</b>'+option;
-      pressed(btn,false);
       btn.onclick=()=>{
         answers[i]=j;
-        Array.from(choices.children).forEach((el,k)=>{
-          pressed(el,k===j);el.classList.toggle('bad',k===j&&j!==key);
-        });
-        card.querySelector('p').textContent=(j===key?'答对了。'+yes:'再想想。'+no);
+        showAnswer(j);
         tally();
+        try{localStorage.setItem(quizKey,JSON.stringify(answers))}catch{noStorage()}
       };
       choices.append(btn);
     });
+    showAnswer(answers[i]);
     $('questions').append(card);
   });
   tally();
 }
-$('restart').onclick=restart;
-restart();
+$('restart').onclick=()=>restart();
+restart(true);
 </script>
 </body>
 </html>

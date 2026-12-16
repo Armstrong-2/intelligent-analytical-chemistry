@@ -4,9 +4,11 @@ import csv
 import hashlib
 from importlib.util import find_spec
 import io
+import math
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 EXERCISE = Path(__file__).resolve().parents[1] / "code" / "ch07_cnn3"
@@ -138,6 +140,36 @@ class TestCNN3(unittest.TestCase):
             self.assertEqual(matrix, expected)
         changed = {key for key, (_, p) in probs.items() if 0.50 <= p < 0.75}
         self.assertEqual(changed, {"single_0914", "overlap_0644"})
+
+    def test_threshold_review_capacity(self):
+        probs = check_predictions(self.rows, self.truth)
+
+        def evaluate(cut):
+            with patch("run.OVERLAP_THRESHOLD", cut):
+                matrix, errors = confusion(self.truth, probs)
+            (_, fp), (fn, tp) = matrix
+            return matrix, fp + tp, fp + 5 * fn, len(probs) - len(errors)
+
+        # 阈值、混淆矩阵、送审数、误判成本、判对数。
+        for cut, matrix, sent, cost, correct in (
+            (0.50, [[179, 1], [4, 93]], 94, 21, 272),
+            (0.65, [[180, 0], [4, 93]], 93, 20, 273),
+            (0.75, [[180, 0], [5, 92]], 92, 25, 272),
+        ):
+            with self.subTest(cut=cut):
+                self.assertEqual(evaluate(cut), (matrix, sent, cost, correct))
+
+        # p >= 阈值时送审。恰好送审 92 张时，阈值要高于第 93 位且不高于第 92 位。
+        ranked = sorted(((p, key) for key, (_, p) in probs.items()), reverse=True)
+        self.assertEqual(ranked[91:93], [(0.7770174145698547, "overlap_0250"),
+                                        (0.6801658868789673, "overlap_0644")])
+        upper, lower = ranked[91][0], ranked[92][0]
+        for cut, sent in ((lower, 93), (math.nextafter(lower, 1.0), 92),
+                          (upper, 92), (math.nextafter(upper, 1.0), 91)):
+            with self.subTest(cut=cut):
+                self.assertEqual(evaluate(cut)[1], sent)
+        steps = [i for i in range(101) if evaluate(i / 100)[1] == 92]
+        self.assertEqual(steps, list(range(69, 78)))
 
     def test_corrupt_predictions_rejected(self):
         rows = self.rows
